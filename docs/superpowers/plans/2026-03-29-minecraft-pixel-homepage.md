@@ -505,6 +505,8 @@ export type BubblePayload =
 export interface PhaserToReactEvents {
   'loading:progress': { percent: number; currentAsset: string };
   'loading:complete': void;
+  /** Loading failed (timeout >30s or asset error) */
+  'loading:error': { message: string };
   'bubble:show': {
     bubbleId: string;
     bubbleType: 'career' | 'hobby' | 'personality' | 'milestone';
@@ -595,8 +597,8 @@ export const PLAYER_CONFIG = {
 
 ```typescript
 // src/game/data/SceneConfig.ts
-
-export type SceneId = 'plain' | 'forest' | 'village';
+// NOTE: SceneId is defined in src/types/game.d.ts — import from there, do not redefine
+import type { SceneId } from '@/types/game';
 
 export enum InteractableType {
   EVENT = 'event',
@@ -661,8 +663,15 @@ export const SCENE_CONFIGS: Record<SceneId, SceneConfigData> = {
     playerStartX: 200,
     parallaxRates: [0.1, 0.5, 1.0],
     elements: [
-      { id: 'wife-npc', type: InteractableType.EVENT, x: 1600, y: 800, spriteKey: 'npc-wife', interactionData: { action: 'hold-hands' } },
-      { id: 'cat', type: InteractableType.DECORATION, x: 1700, y: 840, spriteKey: 'white-cat' },
+      // 4 houses (PRD requires 4 side-by-side houses with similar but different styles)
+      { id: 'house-v1', type: InteractableType.DECORATION, x: 400, y: 650, spriteKey: 'village-house-1' },
+      { id: 'house-v2', type: InteractableType.DECORATION, x: 800, y: 650, spriteKey: 'village-house-2' },
+      { id: 'house-v3', type: InteractableType.DECORATION, x: 1200, y: 650, spriteKey: 'village-house-3' }, // wife+son+cat at this house
+      { id: 'house-v4', type: InteractableType.DECORATION, x: 1600, y: 650, spriteKey: 'village-house-4' },
+      // NPCs at 3rd house entrance
+      { id: 'wife-npc', type: InteractableType.EVENT, x: 1300, y: 800, spriteKey: 'npc-wife', interactionData: { action: 'hold-hands' } },
+      { id: 'son-npc', type: InteractableType.DECORATION, x: 1330, y: 815, spriteKey: 'npc-son', interactionData: {} },
+      { id: 'cat', type: InteractableType.DECORATION, x: 1250, y: 840, spriteKey: 'white-cat' },
     ],
   },
 };
@@ -1042,11 +1051,16 @@ export class Player {
 
   /**
    * Called when entering a new scene.
+   * Costume policy: Scene 2 and 3 always use DEFAULT costume.
+   * Scene 1 costume depends on which segment the player is in (set by interaction).
+   * On keyboard switch (preserveState=true): reset costume to DEFAULT for scene 2/3.
+   * On HUD switch (preserveState=false): always reset costume to DEFAULT.
    */
-  onSceneEnter(sceneId: string): void {
-    if (sceneId !== 'plain') {
+  onSceneEnter(sceneId: string, preserveState: boolean): void {
+    if (!preserveState || sceneId !== 'plain') {
       this._costume = PlayerCostume.DEFAULT;
     }
+    // In scene 1 with preserveState, costume is restored from scene state
   }
 }
 ```
@@ -1460,6 +1474,8 @@ Global HUD styles: `pointer-events: none` on container, `image-rendering: pixela
 
 Pixel-style loading bar matching Minecraft aesthetic. Listens to `loading:progress` for percent updates. On `loading:complete`, fade out and unmount. Shows progress percentage text.
 
+**Error handling (PRD US-1.1 Must Have):** Listen to `loading:error` event. If received, or if 30s timeout elapses without `loading:complete`, show pixel-style error message ("加载失败") + "重新加载" retry button. Retry button reloads the page (`window.location.reload()`). The LoadingScreen must manage 3 states: `loading`, `complete`, `error`.
+
 - [ ] **Step 4: Create App.tsx**
 
 ```typescript
@@ -1530,6 +1546,8 @@ Converts world coordinates to screen coordinates using `worldToScreen()`. Listen
 
 Container that manages active bubbles. Listens to `bubble:show` and `bubble:hide`. Renders appropriate bubble component (CareerBubble or HobbyBubble) at calculated screen position.
 
+**Auto-dismiss logic (PRD requirement):** Each bubble starts a 5s timer on show. When timer expires OR player moves away (listen to `player:position` events, calculate distance from bubble anchor, dismiss if > 200px), emit `bubble:hide` and fade out. Hobby bubbles with active audio playback should stop audio on dismiss. Click outside bubble also dismisses it.
+
 - [ ] **Step 6: Create CareerBubble.tsx**
 
 Text-based bubble for career milestones. Displays year/product/revenue. Supports `productSizeHint` for font size variation.
@@ -1551,10 +1569,20 @@ git commit -m "feat: implement HUD components (Avatar, SceneNav, BubbleOverlay, 
 
 ---
 
-## Task 14: BootScene — Resource Loading
+## Task 14: Placeholder Assets + BootScene
+
+> **NOTE:** Placeholder assets MUST exist before BootScene and scenes can load without 404 errors. Create placeholders first, then implement BootScene.
 
 **Files:**
-- Create: `src/game/scenes/BootScene.ts`
+- Create: Placeholder PNGs in `public/assets/`, `src/game/scenes/BootScene.ts`
+
+- [ ] **Step 0: Generate minimal placeholder assets**
+
+Create 32x32 / 64x64 single-color PNG placeholders for all asset keys referenced in BootScene:
+```bash
+mkdir -p public/assets/{sprites/{player-default,player-worker,player-student,player-suit,npcs},tilesets,backgrounds,interactables/{house-unbuilt,maze,stairs,question-block,cat},decorations/{clouds,sun,trees},particles,ui,hobbies/{music,games,cooking}}
+```
+Use a script or image tool to generate minimal spritesheet PNGs (e.g., 128x64 for 4-frame spritesheets). These are development-only; real pixel art replaces them later.
 
 - [ ] **Step 1: Implement BootScene.ts**
 
@@ -1586,6 +1614,11 @@ export class BootScene extends Phaser.Scene {
       eventBus.emit('loading:complete');
     });
 
+    this.load.on('loaderror', (file: Phaser.Loader.File) => {
+      console.error(`Failed to load: ${file.key}`);
+      eventBus.emit('loading:error', { message: `Failed to load: ${file.key}` });
+    });
+
     // Phase 1: Core assets
     this.loadCoreAssets();
     // Phase 2: Scene 1 assets
@@ -1593,14 +1626,12 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    // Wait for React to signal game start
+    // Wait for React loading screen to signal readiness
     eventBus.once('hud:start-game', () => {
       this.scene.start('ScenePlain');
     });
-    // Auto-start if no loading screen
-    this.time.delayedCall(500, () => {
-      this.scene.start('ScenePlain');
-    });
+    // NOTE: Do NOT auto-start. React LoadingScreen controls the flow
+    // and will emit 'hud:start-game' after fade-out animation completes.
   }
 
   private loadCoreAssets(): void {
@@ -1715,11 +1746,13 @@ git commit -m "feat: implement SceneForest (Scene 2 - Hobbies) with question blo
 - [ ] **Step 1: Implement SceneVillage.ts**
 
 Scene 3 — Family. Village backdrop:
-- 3 houses (village visual), 3rd house has wife NPC + son + white cat at entrance
-- Wife NPC: EventElement — proximity triggers hold-hands animation
+- 4 houses side-by-side (PRD requires 4, each similar style but visually distinct, all with chimneys emitting smoke)
+- 3rd house entrance: wife NPC (standing, holding son's hand) + son NPC (small boy) + white cat (lying down)
+- Wife NPC: EventElement — proximity triggers hold-hands animation with player
+- Son NPC: static DecoElement next to wife
 - White cat: DecoElement — click triggers shake
 - Player click → question mark bubble → click bubble → modal overlay ("敬请期待")
-- Sunset/evening background
+- Sunset/evening background, clouds on right side tinted by sunset
 
 - [ ] **Step 2: Register in game config**
 
@@ -1764,33 +1797,24 @@ git commit -m "feat: wire all scenes together with full transition support"
 
 ---
 
-## Task 19: Placeholder Assets
+## Task 19: Verify All Assets Load + Add Missing Placeholders
 
-**Files:**
-- Create: placeholder PNG files in `public/assets/`
+> Placeholder asset creation was moved to Task 14 Step 0. This task verifies completeness.
 
-- [ ] **Step 1: Generate minimal colored-rectangle placeholder PNGs**
-
-Use a script or manually create 32x32 / 64x64 pixel art placeholders for:
-- Player spritesheets (4 costumes, each with 8-frame walk cycle)
-- Question blocks (active/inactive states)
-- Clouds, sun, trees
-- Ground tiles
-- House (unbuilt/built states)
-- NPCs (wife, son, cat)
-
-These are development-only placeholders. Real pixel art will replace them later.
-
-- [ ] **Step 2: Verify all scenes load without asset errors**
+- [ ] **Step 1: Run dev server and check console for 404 errors**
 
 Run: `npm run dev`
-Expected: No 404 errors in console for asset loading
+Check browser console for any missing asset 404s. Create any missing placeholder PNGs.
 
-- [ ] **Step 3: Commit**
+- [ ] **Step 2: Add village-specific placeholders**
+
+Ensure 4 distinct village house sprites (`village-house-1` through `village-house-4`), NPC sprites (`npc-wife`, `npc-son`), and chimney smoke particle exist.
+
+- [ ] **Step 3: Commit any new placeholders**
 
 ```bash
 git add public/assets/
-git commit -m "chore: add placeholder pixel art assets for development"
+git commit -m "chore: add missing placeholder assets for village scene"
 ```
 
 ---
@@ -1798,7 +1822,7 @@ git commit -m "chore: add placeholder pixel art assets for development"
 ## Task 20: E2E Test Setup + Smoke Tests
 
 **Files:**
-- Create: `playwright.config.ts`, `tests/e2e/loading.spec.ts`, `tests/e2e/keyboard-control.spec.ts`
+- Create: `playwright.config.ts`, `tests/e2e/loading.spec.ts`, `tests/e2e/keyboard-control.spec.ts`, `tests/e2e/visual-regression.spec.ts`, `tests/factories/camera.factory.ts`
 
 - [ ] **Step 1: Create playwright.config.ts**
 

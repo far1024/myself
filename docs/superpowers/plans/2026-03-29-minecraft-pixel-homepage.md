@@ -1485,13 +1485,18 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { HUD } from './components/HUD';
 import { BubbleOverlay } from './components/BubbleOverlay';
 import { useGameEvent } from './hooks/useGameEvents';
+import { eventBus } from '@/bridge/EventBus';
 import './styles/hud.css';
 
 export function App() {
   const [loading, setLoading] = useState(true);
 
   useGameEvent('loading:complete', useCallback(() => {
-    setTimeout(() => setLoading(false), 500); // fade-out delay
+    setTimeout(() => {
+      setLoading(false);
+      // Signal Phaser to start the first scene after React loading screen fades out
+      eventBus.emit('hud:start-game');
+    }, 500); // fade-out delay
   }, []));
 
   return (

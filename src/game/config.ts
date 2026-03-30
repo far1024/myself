@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-
-// Scene imports will be added as scenes are created
-// import { BootScene } from './scenes/BootScene';
+import { BootScene } from './scenes/BootScene';
+import { ScenePlain } from './scenes/ScenePlain';
+import { SceneForest } from './scenes/SceneForest';
+import { SceneVillage } from './scenes/SceneVillage';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.WEBGL,
@@ -22,5 +23,5 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [], // Populated incrementally as scenes are built
+  scene: [BootScene, ScenePlain, SceneForest, SceneVillage],
 };

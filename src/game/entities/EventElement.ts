@@ -3,16 +3,14 @@ import type { BubblePayload } from '@/bridge/events';
 import { InteractableBase, type InteractableConfig } from './InteractableBase';
 
 export class EventElement extends InteractableBase {
-  private readonly scene: Phaser.Scene;
   private readonly sprite: Phaser.GameObjects.Sprite;
 
   constructor(
     config: InteractableConfig,
-    scene: Phaser.Scene,
+    _scene: Phaser.Scene,
     sprite: Phaser.GameObjects.Sprite,
   ) {
     super(config);
-    this.scene = scene;
     this.sprite = sprite;
   }
 

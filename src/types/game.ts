@@ -1,8 +1,8 @@
 /** Scene identifier */
-type SceneId = 'plain' | 'forest' | 'village';
+export type SceneId = 'plain' | 'forest' | 'village';
 
 /** Player action state */
-enum PlayerState {
+export enum PlayerState {
   IDLE = 'idle',
   WALK = 'walk',
   RUN = 'run',
@@ -14,7 +14,7 @@ enum PlayerState {
 }
 
 /** Player costume (visual appearance) */
-enum PlayerCostume {
+export enum PlayerCostume {
   DEFAULT = 'default',
   WORKER = 'worker',
   STUDENT = 'student',
@@ -22,13 +22,13 @@ enum PlayerCostume {
 }
 
 /** Interactable element type */
-enum InteractableType {
+export enum InteractableType {
   EVENT = 'event',
   DECORATION = 'decoration',
 }
 
 /** Single scene runtime state */
-interface SceneState {
+export interface SceneState {
   sceneId: SceneId;
   playerX: number;
   interactedElements: Set<string>;
@@ -37,7 +37,7 @@ interface SceneState {
 }
 
 /** Global game state */
-interface GameState {
+export interface GameState {
   currentScene: SceneId;
   scenes: Record<SceneId, SceneState>;
   playerCostume: PlayerCostume;

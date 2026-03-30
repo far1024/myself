@@ -75,15 +75,25 @@ describe('DecoElement', () => {
     expect(el.isAnimating).toBe(false);
   });
 
-  it('re-click during animation resets and replays shake', async () => {
+  it('re-click during animation stops previous tween and starts new one', async () => {
     const { DecoElement } = await import('@/game/entities/DecoElement');
-    const el = new DecoElement({ id: 'deco-1', type: InteractableType.DECORATION, x: 100, y: 200, spriteKey: 'tree' }, scene as unknown as Phaser.Scene, sprite as unknown as Phaser.GameObjects.Sprite);
+    const el = new DecoElement(
+      { id: 'deco-1', type: InteractableType.DECORATION, x: 100, y: 200, spriteKey: 'tree' },
+      scene as unknown as Phaser.Scene,
+      sprite as unknown as Phaser.GameObjects.Sprite
+    );
+
+    const firstTween = { stop: vi.fn() };
+    const secondTween = { stop: vi.fn() };
+    scene.tweens.add
+      .mockReturnValueOnce(firstTween)
+      .mockReturnValueOnce(secondTween);
 
     el.onInteract(); // first click
     el.onInteract(); // re-click during animation
 
-    // tweens.add called twice (reset + replay)
-    expect(scene.tweens.add).toHaveBeenCalledTimes(2);
+    expect(firstTween.stop).toHaveBeenCalledOnce(); // old tween stopped
+    expect(scene.tweens.add).toHaveBeenCalledTimes(2); // new tween started
   });
 
   it('restoreState does not change isAnimating', async () => {

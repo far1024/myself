@@ -5,6 +5,7 @@ export class DecoElement extends InteractableBase {
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly originalX: number;
   isAnimating: boolean = false;
+  private activeTween: Phaser.Tweens.Tween | null = null;
 
   constructor(
     config: InteractableConfig,
@@ -18,11 +19,16 @@ export class DecoElement extends InteractableBase {
   }
 
   onInteract(): void {
-    // Re-click resets and replays — always start a fresh tween
+    // Stop previous tween if one is running
+    if (this.activeTween) {
+      this.activeTween.stop();
+      this.activeTween = null;
+    }
+
     this.isAnimating = true;
     this.sprite.x = this.originalX; // reset position before replaying
 
-    this.scene.tweens.add({
+    this.activeTween = this.scene.tweens.add({
       targets: this.sprite,
       x: {
         from: this.originalX - 3,
@@ -35,13 +41,17 @@ export class DecoElement extends InteractableBase {
       onComplete: () => {
         this.sprite.x = this.originalX;
         this.isAnimating = false;
+        this.activeTween = null;
       },
     });
   }
 
   override restoreState(interacted: boolean): void {
     super.restoreState(interacted);
-    // Decoration elements: no visual state to restore
+    if (this.activeTween) {
+      this.activeTween.stop();
+      this.activeTween = null;
+    }
     this.isAnimating = false;
   }
 }

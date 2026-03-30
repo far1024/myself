@@ -1,0 +1,12 @@
+/* Pixel font — using system monospace as fallback until real pixel font added */
+@font-face {
+  font-family: 'PixelFont';
+  src: local('Courier New'), local('Courier'), local('monospace');
+  font-display: swap;
+}
+
+.pixel-text {
+  font-family: 'PixelFont', 'Courier New', monospace;
+  image-rendering: pixelated;
+  letter-spacing: 0.05em;
+}

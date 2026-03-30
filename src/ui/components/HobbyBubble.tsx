@@ -25,7 +25,6 @@ export function HobbyBubble({ payload, onClose }: HobbyBubbleProps) {
         padding: '16px',
         position: 'relative',
         display: 'flex',
-        gap: -20,
       }}
     >
       <button

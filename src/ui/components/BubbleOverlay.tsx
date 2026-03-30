@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useGameEvent } from '../hooks/useGameEvents';
+import { useBubblePosition } from '../hooks/useBubblePosition';
 import { eventBus } from '@/bridge/EventBus';
 import { CareerBubble } from './CareerBubble';
 import { HobbyBubble } from './HobbyBubble';
@@ -13,9 +14,35 @@ interface ActiveBubble {
   bubbleType: 'career' | 'hobby' | 'personality' | 'milestone';
   worldX: number;
   worldY: number;
-  screenX: number;
-  screenY: number;
   payload: BubblePayload;
+}
+
+// Add this inner component BEFORE BubbleOverlay function:
+function BubbleItem({
+  bubble,
+  onDismiss,
+}: {
+  bubble: ActiveBubble;
+  onDismiss: (id: string) => void;
+}) {
+  const { screenX, screenY } = useBubblePosition(bubble.worldX, bubble.worldY);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: screenX,
+        top: screenY - 80,
+        transform: 'translateX(-50%)',
+        pointerEvents: 'none',
+      }}
+    >
+      {(bubble.bubbleType === 'career' || bubble.bubbleType === 'milestone') ? (
+        <CareerBubble payload={bubble.payload} onClose={() => onDismiss(bubble.bubbleId)} />
+      ) : (
+        <HobbyBubble payload={bubble.payload} onClose={() => onDismiss(bubble.bubbleId)} />
+      )}
+    </div>
+  );
 }
 
 export function BubbleOverlay() {
@@ -41,9 +68,11 @@ export function BubbleOverlay() {
     payload: BubblePayload;
   }>('bubble:show', useCallback((data) => {
     const newBubble: ActiveBubble = {
-      ...data,
-      screenX: data.worldX, // Simplified: world ≈ screen for now; useBubblePosition will refine
-      screenY: data.worldY - 80, // offset above the element
+      bubbleId: data.bubbleId,
+      bubbleType: data.bubbleType,
+      worldX: data.worldX,
+      worldY: data.worldY,
+      payload: data.payload,
     };
 
     setBubbles(prev => {
@@ -105,22 +134,7 @@ export function BubbleOverlay() {
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       {bubbles.map(bubble => (
-        <div
-          key={bubble.bubbleId}
-          style={{
-            position: 'absolute',
-            left: bubble.screenX,
-            top: bubble.screenY,
-            transform: 'translateX(-50%)',
-            pointerEvents: 'none',
-          }}
-        >
-          {(bubble.bubbleType === 'career' || bubble.bubbleType === 'milestone') ? (
-            <CareerBubble payload={bubble.payload} onClose={() => dismissBubble(bubble.bubbleId)} />
-          ) : (
-            <HobbyBubble payload={bubble.payload} onClose={() => dismissBubble(bubble.bubbleId)} />
-          )}
-        </div>
+        <BubbleItem key={bubble.bubbleId} bubble={bubble} onDismiss={dismissBubble} />
       ))}
     </div>
   );

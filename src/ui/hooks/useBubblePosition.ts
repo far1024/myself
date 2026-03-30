@@ -1,24 +1,40 @@
 import { useState, useCallback } from 'react';
+import { worldToScreen } from '@/bridge/coordinateUtils';
 import { useGameEvent } from './useGameEvents';
 
-interface BubblePosition {
+// Track the latest camera state received from Phaser
+let _cameraScrollX = 0;
+let _cameraScrollY = 0;
+let _cameraZoom = 1;
+
+/** Call this from Phaser when camera scroll changes */
+export function updateCameraState(scrollX: number, scrollY: number, zoom: number): void {
+  _cameraScrollX = scrollX;
+  _cameraScrollY = scrollY;
+  _cameraZoom = zoom;
+}
+
+interface ScreenPosition {
   screenX: number;
   screenY: number;
 }
 
-export function useBubblePosition(
-  worldX: number,
-  worldY: number,
-): BubblePosition {
-  const [pos, setPos] = useState<BubblePosition>({ screenX: worldX, screenY: worldY });
+export function useBubblePosition(worldX: number, worldY: number): ScreenPosition {
+  const computePos = useCallback(() => {
+    return worldToScreen(worldX, worldY, {
+      scrollX: _cameraScrollX,
+      scrollY: _cameraScrollY,
+      zoom: _cameraZoom,
+      x: 0,
+      y: 0,
+    });
+  }, [worldX, worldY]);
+
+  const [pos, setPos] = useState<ScreenPosition>(computePos);
 
   useGameEvent<{ worldX: number; worldY: number }>('player:position', useCallback(() => {
-    // Recompute screen position on each player move
-    // Camera scroll is tracked via Phaser's camera — for now use a simple approximation
-    // Real implementation will use camera.scrollX from a shared store or event
-    // For now, use direct world coords (works when camera is at 0)
-    setPos({ screenX: worldX, screenY: worldY });
-  }, [worldX, worldY]));
+    setPos(computePos());
+  }, [computePos]));
 
   return pos;
 }

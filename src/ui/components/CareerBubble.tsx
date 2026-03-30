@@ -7,11 +7,11 @@ interface CareerBubbleProps {
 
 function renderContent(payload: BubblePayload) {
   if (payload.type === 'career-stair') {
-    const sizeClass = payload.productSizeHint === 'large' ? '24px' : '18px';
+    const fontSize = payload.productSizeHint === 'large' ? '24px' : '18px';
     return (
       <div>
         <div style={{ fontSize: 13, color: '#aaa', marginBottom: 4 }}>{payload.year}</div>
-        <div style={{ fontSize: sizeClass, fontWeight: 'bold', marginBottom: 4 }}>{payload.product}</div>
+        <div style={{ fontSize, fontWeight: 'bold', marginBottom: 4 }}>{payload.product}</div>
         <div style={{ fontSize: 14, color: '#4ade80' }}>{payload.revenue}</div>
       </div>
     );

@@ -1,6 +1,7 @@
 import { PLAYER_CONFIG } from '@/game/data/PlayerConfig';
 import { eventBus } from '@/bridge/EventBus';
 import { PlayerState, PlayerCostume } from '@/types/game';
+import type { SpriteRef } from '@/types/game';
 
 /** Valid state transitions */
 const STATE_TRANSITIONS: Record<PlayerState, PlayerState[]> = {
@@ -27,7 +28,7 @@ export class Player {
   private _autoMoveFrameCount: number = 0;
 
   // Phaser sprite reference (set when added to scene)
-  public sprite: unknown = null;
+  public sprite: SpriteRef | null = null;
 
   constructor(x: number = 384, y: number = 864) {
     this._x = x;
@@ -58,7 +59,7 @@ export class Player {
 
   setCostume(costume: PlayerCostume): void {
     this._costume = costume;
-    eventBus.emit('player:costume-changed', { costume });
+    eventBus.emit('player:costume-changed', { costume: costume as string });
   }
 
   setPosition(x: number, y: number): void {

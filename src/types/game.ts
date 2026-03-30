@@ -43,3 +43,12 @@ export interface GameState {
   playerCostume: PlayerCostume;
   loaded: boolean;
 }
+
+/** Minimal sprite interface for Phaser decoupling */
+export interface SpriteRef {
+  play(key: string, ignoreIfPlaying?: boolean): void;
+  setFlipX(value: boolean): void;
+  setTexture(key: string, frame?: string | number): void;
+  x: number;
+  y: number;
+}

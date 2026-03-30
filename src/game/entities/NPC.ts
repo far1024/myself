@@ -43,6 +43,7 @@ export class NPC {
   }
 
   update(player: Player, scene: Phaser.Scene): void {
+    if (!player.sprite) return;
     const playerX = (player.sprite as unknown as { x: number }).x;
     const dist = Math.abs(playerX - this.x);
     const isNear = dist < NPC.PROXIMITY_DISTANCE;

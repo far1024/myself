@@ -36,6 +36,7 @@ export class MazePath {
   }
 
   setupCollisions(scene: Phaser.Scene, player: Player): void {
+    if (!player.sprite) return;
     scene.physics.add.overlap(
       player.sprite as unknown as Phaser.GameObjects.GameObject,
       this.mazeZone,
@@ -45,10 +46,12 @@ export class MazePath {
 
   update(player: Player): void {
     if (!this.active) return;
+    if (!player.sprite) return;
+    const playerX = (player.sprite as unknown as { x: number }).x;
     // Check proximity to each prop
     for (const prop of this.props) {
       if (this.triggeredProps.has(prop.bubbleId)) continue;
-      const dist = Math.abs((player.sprite as unknown as { x: number }).x - prop.x);
+      const dist = Math.abs(playerX - prop.x);
       if (dist < 50) {
         this.triggeredProps.add(prop.bubbleId);
         eventBus.emit('bubble:show', {

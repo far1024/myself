@@ -20,6 +20,10 @@ export class CameraManager {
   }
 
   setup(scene: Phaser.Scene, player: Player, worldWidth: number, worldHeight: number): void {
+    // Guard against double setup — clean up previous listeners first
+    if (this.scene) {
+      this.destroy();
+    }
     this.scene = scene;
     this.player = player;
     this.camera = scene.cameras.main;
@@ -51,10 +55,14 @@ export class CameraManager {
   }
 
   private onDragMove(pointer: Phaser.Input.Pointer): void {
-    if (this.isDragging) {
-      const deltaX = this.dragStartX - pointer.x;
-      this.camera.setScroll(this.cameraStartX + deltaX, 0);
+    if (!this.isDragging) return;
+    if (!pointer.leftButtonDown()) {
+      // Missed pointerup — self-heal
+      this.onDragEnd();
+      return;
     }
+    const deltaX = this.dragStartX - pointer.x;
+    this.camera.setScroll(this.cameraStartX + deltaX, 0);
   }
 
   private onDragEnd(): void {

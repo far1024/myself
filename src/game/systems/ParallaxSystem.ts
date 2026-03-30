@@ -1,6 +1,6 @@
 // src/game/systems/ParallaxSystem.ts
 
-interface ParallaxLayer {
+export interface ParallaxLayer {
   image: Phaser.GameObjects.TileSprite;
   /** 0.0 = stationary, 1.0 = moves with camera 1:1 */
   scrollFactor: number;

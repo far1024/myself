@@ -17,9 +17,20 @@ export class InputManager extends EventEmitter {
   private pointerDownPos: { x: number; y: number } | null = null;
   private static readonly DRAG_THRESHOLD = 5;
 
+  // Store bound references for proper cleanup
+  private readonly _onPointerDown: (pointer: Phaser.Input.Pointer) => void;
+  private readonly _onPointerMove: (pointer: Phaser.Input.Pointer) => void;
+  private readonly _onPointerUp: (pointer: Phaser.Input.Pointer) => void;
+
+  // Fix 3: track whether we were moving to emit release-move only on transition
+  private _wasMoving: boolean = false;
+
   constructor(scene: Phaser.Scene) {
     super();
     this.scene = scene;
+    this._onPointerDown = this.onPointerDown.bind(this);
+    this._onPointerMove = this.onPointerMove.bind(this);
+    this._onPointerUp = this.onPointerUp.bind(this);
     this.setupKeyboard();
     this.setupMouse();
   }
@@ -40,9 +51,9 @@ export class InputManager extends EventEmitter {
   }
 
   private setupMouse(): void {
-    this.scene.input.on('pointerdown', this.onPointerDown.bind(this));
-    this.scene.input.on('pointermove', this.onPointerMove.bind(this));
-    this.scene.input.on('pointerup', this.onPointerUp.bind(this));
+    this.scene.input.on('pointerdown', this._onPointerDown);
+    this.scene.input.on('pointermove', this._onPointerMove);
+    this.scene.input.on('pointerup', this._onPointerUp);
   }
 
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
@@ -61,8 +72,10 @@ export class InputManager extends EventEmitter {
     const dx = Math.abs(pointer.x - this.pointerDownPos.x);
     const dy = Math.abs(pointer.y - this.pointerDownPos.y);
     if (dx > InputManager.DRAG_THRESHOLD || dy > InputManager.DRAG_THRESHOLD) {
+      const deltaX = pointer.x - this.pointerDownPos.x;
       this.isDragging = true;
-      this.emit('command', { type: 'drag', deltaX: pointer.x - this.pointerDownPos.x } satisfies InputCommand);
+      this.pointerDownPos = { x: pointer.x, y: pointer.y }; // update for next incremental diff
+      this.emit('command', { type: 'drag', deltaX } satisfies InputCommand);
     }
   }
 
@@ -93,18 +106,21 @@ export class InputManager extends EventEmitter {
     }
 
     if (left && !right) {
+      this._wasMoving = true;
       this.emit('command', { type: 'move', direction: 'left' } satisfies InputCommand);
     } else if (right && !left) {
+      this._wasMoving = true;
       this.emit('command', { type: 'move', direction: 'right' } satisfies InputCommand);
-    } else {
+    } else if (this._wasMoving) {
+      this._wasMoving = false;
       this.emit('command', { type: 'release-move' } satisfies InputCommand);
     }
   }
 
   destroy(): void {
     this.removeAllListeners();
-    this.scene.input.off('pointerdown', this.onPointerDown, this);
-    this.scene.input.off('pointermove', this.onPointerMove, this);
-    this.scene.input.off('pointerup', this.onPointerUp, this);
+    this.scene.input.off('pointerdown', this._onPointerDown);
+    this.scene.input.off('pointermove', this._onPointerMove);
+    this.scene.input.off('pointerup', this._onPointerUp);
   }
 }

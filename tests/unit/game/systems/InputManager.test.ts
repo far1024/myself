@@ -87,16 +87,32 @@ describe('InputManager', () => {
       expect(commands).toContainEqual({ type: 'move', direction: 'left' });
     });
 
-    it('emits release-move when no direction keys held', () => {
+    it('emits release-move when no direction keys held after moving', () => {
+      // First move right
+      scene.keys['D'].isDown = true;
       manager.update();
-      expect(commands).toContainEqual({ type: 'release-move' });
+      // Then release
+      scene.keys['D'].isDown = false;
+      const commandsBefore = [...commands];
+      manager.update();
+      const newCommands = commands.slice(commandsBefore.length);
+      expect(newCommands).toContainEqual({ type: 'release-move' });
+    });
+
+    it('does NOT emit release-move if never moved', () => {
+      manager.update(); // no keys held, no prior movement
+      const releaseCmds = commands.filter((c: unknown) => (c as { type: string }).type === 'release-move');
+      expect(releaseCmds).toHaveLength(0);
     });
 
     it('emits release-move when both left and right held simultaneously', () => {
-      scene.keys['A'].isDown = true;
       scene.keys['D'].isDown = true;
+      manager.update(); // moving right
+      scene.keys['A'].isDown = true; // now both held
+      const cmdsBefore = [...commands];
       manager.update();
-      expect(commands).toContainEqual({ type: 'release-move' });
+      const newCmds = commands.slice(cmdsBefore.length);
+      expect(newCmds).toContainEqual({ type: 'release-move' });
     });
   });
 

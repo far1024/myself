@@ -6,10 +6,10 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
     viewport: { width: 1920, height: 1080 },
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: 'off',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
   ],
   webServer: {
     command: 'npm run dev',

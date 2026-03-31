@@ -22,6 +22,7 @@ export class SceneForest extends Phaser.Scene {
   private questionBlocks: QuestionBlock[] = [];
   private ground!: Phaser.Physics.Arcade.StaticGroup;
   private initPlayerX = CONFIG.playerStartX;
+  private _onHudSwitch!: (data: { targetScene: string }) => void;
 
   constructor() {
     super({ key: 'SceneForest' });
@@ -85,12 +86,13 @@ export class SceneForest extends Phaser.Scene {
       }
     });
 
-    eventBus.on('hud:switch-scene', ({ targetScene }: { targetScene: string }) => {
+    this._onHudSwitch = ({ targetScene }: { targetScene: string }) => {
       if (targetScene !== 'forest') {
-        const dir = targetScene === 'plain' ? 'up' : 'down';
-        this.sceneTransition.requestTransition(dir as 'up' | 'down', false);
+        const dir: 'up' | 'down' = targetScene === 'plain' ? 'up' : 'down';
+        this.sceneTransition.requestTransition(dir, false);
       }
-    });
+    };
+    eventBus.on('hud:switch-scene', this._onHudSwitch);
 
     eventBus.emit('scene:changed', { sceneId: 'forest' });
   }
@@ -114,5 +116,12 @@ export class SceneForest extends Phaser.Scene {
       const s = this.player.sprite as unknown as { x: number; y: number };
       eventBus.emit('player:position', { worldX: s.x, worldY: s.y });
     }
+  }
+
+  shutdown(): void {
+    eventBus.off('hud:switch-scene', this._onHudSwitch);
+    this.inputManager?.destroy();
+    this.cameraManager?.destroy();
+    this.parallaxSystem?.clearLayers();
   }
 }

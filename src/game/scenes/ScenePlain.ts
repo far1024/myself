@@ -26,6 +26,7 @@ export class ScenePlain extends Phaser.Scene {
   private interactables: Array<EventElement | DecoElement> = [];
   private ground!: Phaser.Physics.Arcade.StaticGroup;
   private initPlayerX = CONFIG.playerStartX;
+  private _onHudSwitch!: (data: { targetScene: string }) => void;
 
   constructor() {
     super({ key: 'ScenePlain' });
@@ -107,13 +108,13 @@ export class ScenePlain extends Phaser.Scene {
     });
 
     // HUD scene switch
-    eventBus.on('hud:switch-scene', ({ targetScene }: { targetScene: string }) => {
+    this._onHudSwitch = ({ targetScene }: { targetScene: string }) => {
       if (targetScene !== 'plain') {
-        const dirMap: Record<string, 'up' | 'down'> = { forest: 'down', village: 'down' };
-        const dir = dirMap[targetScene] ?? 'down';
+        const dir: 'up' | 'down' = targetScene === 'plain' ? 'up' : 'down';
         this.sceneTransition.requestTransition(dir, false);
       }
-    });
+    };
+    eventBus.on('hud:switch-scene', this._onHudSwitch);
 
     // Emit initial scene:changed
     eventBus.emit('scene:changed', { sceneId: 'plain' });
@@ -130,5 +131,12 @@ export class ScenePlain extends Phaser.Scene {
       const s = this.player.sprite as unknown as { x: number; y: number };
       eventBus.emit('player:position', { worldX: s.x, worldY: s.y });
     }
+  }
+
+  shutdown(): void {
+    eventBus.off('hud:switch-scene', this._onHudSwitch);
+    this.inputManager?.destroy();
+    this.cameraManager?.destroy();
+    this.parallaxSystem?.clearLayers();
   }
 }

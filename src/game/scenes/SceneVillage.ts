@@ -21,6 +21,7 @@ export class SceneVillage extends Phaser.Scene {
   private npcs: NPC[] = [];
   private ground!: Phaser.Physics.Arcade.StaticGroup;
   private initPlayerX = CONFIG.playerStartX;
+  private _onHudSwitch!: (data: { targetScene: string }) => void;
 
   constructor() {
     super({ key: 'SceneVillage' });
@@ -89,11 +90,12 @@ export class SceneVillage extends Phaser.Scene {
       }
     });
 
-    eventBus.on('hud:switch-scene', ({ targetScene }: { targetScene: string }) => {
+    this._onHudSwitch = ({ targetScene }: { targetScene: string }) => {
       if (targetScene !== 'village') {
         this.sceneTransition.requestTransition('up', false);
       }
-    });
+    };
+    eventBus.on('hud:switch-scene', this._onHudSwitch);
 
     eventBus.emit('scene:changed', { sceneId: 'village' });
   }
@@ -111,5 +113,12 @@ export class SceneVillage extends Phaser.Scene {
       const s = this.player.sprite as unknown as { x: number; y: number };
       eventBus.emit('player:position', { worldX: s.x, worldY: s.y });
     }
+  }
+
+  shutdown(): void {
+    eventBus.off('hud:switch-scene', this._onHudSwitch);
+    this.inputManager?.destroy();
+    this.cameraManager?.destroy();
+    this.parallaxSystem?.clearLayers();
   }
 }

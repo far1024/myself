@@ -33,7 +33,6 @@ function createMockScene() {
 
 // Helper: mock JustDown to check if key was just pressed
 // Since we're in unit tests, override Phaser.Input.Keyboard.JustDown globally
-const justDownKeys = new Set<string>();
 
 vi.mock('phaser', () => ({
   default: {

@@ -9,8 +9,9 @@ import { DecoElement } from '@/game/entities/DecoElement';
 import { Staircase } from '@/game/entities/Staircase';
 import { MazePath } from '@/game/entities/MazePath';
 import { SCENE_CONFIGS } from '@/game/data/SceneConfig';
-import { InteractableType } from '@/types/game';
+import { InteractableType, PlayerState } from '@/types/game';
 import { eventBus } from '@/bridge/EventBus';
+import { PLAYER_CONFIG } from '@/game/data/PlayerConfig';
 import type { InputCommand } from '@/game/systems/InputManager';
 
 const CONFIG = SCENE_CONFIGS.plain;
@@ -55,10 +56,18 @@ export class ScenePlain extends Phaser.Scene {
     this.parallaxSystem.addLayer(sky, CONFIG.parallaxRates[0]);
 
     // Player: instantiate with position, create physics sprite, assign to player.sprite
-    this.player = new Player(this.initPlayerX, CONFIG.groundY - 32);
-    const playerSprite = this.physics.add.sprite(this.initPlayerX, CONFIG.groundY - 32, 'player-default');
+    const playerYOffset = PLAYER_CONFIG.spriteHeight / 2;
+    this.player = new Player(this.initPlayerX, CONFIG.groundY - playerYOffset);
+    const playerSprite = this.physics.add.sprite(this.initPlayerX, CONFIG.groundY - playerYOffset, 'player-default');
     playerSprite.setCollideWorldBounds(true);
     this.player.sprite = playerSprite as unknown as import('@/types/game').SpriteRef;
+
+    // Player animations
+    if (!this.anims.exists('player-idle')) {
+      this.anims.create({ key: 'player-idle', frames: [{ key: 'player-default', frame: 0 }], repeat: -1 });
+      this.anims.create({ key: 'player-walk', frames: this.anims.generateFrameNumbers('player-default', { frames: [1, 2] }), frameRate: 6, repeat: -1 });
+      this.anims.create({ key: 'player-jump', frames: [{ key: 'player-default', frame: 3 }], repeat: -1 });
+    }
 
     // Ground collision
     this.physics.add.collider(playerSprite, this.ground);
@@ -125,6 +134,20 @@ export class ScenePlain extends Phaser.Scene {
     this.inputManager.update();
     this.parallaxSystem.update(this.cameraManager.scrollX);
     this.mazePath.update(this.player);
+
+    // Update player animation based on state
+    if (this.player.sprite) {
+      const ps = this.player.sprite as unknown as Phaser.GameObjects.Sprite;
+      const state = this.player.currentState;
+      if (state === PlayerState.WALK || state === PlayerState.SPRINT || state === PlayerState.RUN) {
+        ps.play('player-walk', true);
+      } else if (state === PlayerState.JUMP || state === PlayerState.FALL) {
+        ps.play('player-jump', true);
+      } else {
+        ps.play('player-idle', true);
+      }
+      ps.setFlipX(!this.player.facingRight);
+    }
 
     // Emit player position for bubble tracking
     if (this.player.sprite) {

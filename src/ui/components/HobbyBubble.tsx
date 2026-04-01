@@ -10,6 +10,7 @@ const HOBBY_IMAGES: Record<string, string[]> = {
   'hobby-music': ['/assets/hobbies/music/1.png', '/assets/hobbies/music/2.png', '/assets/hobbies/music/3.png'],
   'hobby-games': ['/assets/hobbies/games/1.png', '/assets/hobbies/games/2.png', '/assets/hobbies/games/3.png'],
   'hobby-cooking': ['/assets/hobbies/cooking/1.png', '/assets/hobbies/cooking/2.png', '/assets/hobbies/cooking/3.png'],
+  'hobby-personality': ['/assets/hobbies/personality/infj.png', '/assets/hobbies/personality/scorpio.png', '/assets/hobbies/personality/strategist.png'],
 };
 
 export function HobbyBubble({ payload, onClose }: HobbyBubbleProps) {

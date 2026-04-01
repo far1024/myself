@@ -57,7 +57,7 @@ describe('SceneTransition', () => {
     st.requestTransition('down', true);
 
     expect(scene.scene.start).toHaveBeenCalledWith(
-      'forest',
+      'SceneForest',
       expect.objectContaining({ playerX: 500, preserveState: true }),
     );
   });
@@ -70,7 +70,7 @@ describe('SceneTransition', () => {
     st.requestTransition('down', false);
 
     expect(scene.scene.start).toHaveBeenCalledWith(
-      'forest',
+      'SceneForest',
       expect.objectContaining({ preserveState: false }),
     );
   });

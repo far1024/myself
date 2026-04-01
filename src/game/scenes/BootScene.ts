@@ -43,10 +43,10 @@ export class BootScene extends Phaser.Scene {
 
   private loadCoreAssets(): void {
     this.load.image('avatar', 'assets/ui/avatar.png');
-    this.load.spritesheet('player-default', 'assets/sprites/player-default/spritesheet.png', { frameWidth: 32, frameHeight: 64 });
-    this.load.spritesheet('player-worker', 'assets/sprites/player-worker/spritesheet.png', { frameWidth: 32, frameHeight: 64 });
-    this.load.spritesheet('player-student', 'assets/sprites/player-student/spritesheet.png', { frameWidth: 32, frameHeight: 64 });
-    this.load.spritesheet('player-suit', 'assets/sprites/player-suit/spritesheet.png', { frameWidth: 32, frameHeight: 64 });
+    this.load.spritesheet('player-default', 'assets/sprites/player-default/spritesheet.png', { frameWidth: 48, frameHeight: 96 });
+    this.load.spritesheet('player-worker', 'assets/sprites/player-worker/spritesheet.png', { frameWidth: 48, frameHeight: 96 });
+    this.load.spritesheet('player-student', 'assets/sprites/player-student/spritesheet.png', { frameWidth: 48, frameHeight: 96 });
+    this.load.spritesheet('player-suit', 'assets/sprites/player-suit/spritesheet.png', { frameWidth: 48, frameHeight: 96 });
   }
 
   private loadScene1Assets(): void {
@@ -74,8 +74,9 @@ export class BootScene extends Phaser.Scene {
     this.load.image('village-house-2', 'assets/interactables/house-unbuilt/village-house-2.png');
     this.load.image('village-house-3', 'assets/interactables/house-unbuilt/village-house-3.png');
     this.load.image('village-house-4', 'assets/interactables/house-unbuilt/village-house-4.png');
-    this.load.image('npc-wife', 'assets/sprites/npcs/npc-wife.png');
-    this.load.image('npc-son', 'assets/sprites/npcs/npc-son.png');
-    this.load.image('white-cat', 'assets/sprites/npcs/white-cat.png');
+    this.load.spritesheet('npc-wife', 'assets/sprites/npcs/npc-wife.png', { frameWidth: 48, frameHeight: 96 });
+    this.load.spritesheet('npc-son', 'assets/sprites/npcs/npc-son.png', { frameWidth: 36, frameHeight: 72 });
+    this.load.spritesheet('white-cat', 'assets/sprites/npcs/white-cat.png', { frameWidth: 40, frameHeight: 40 });
+    this.load.image('chimney-smoke', 'assets/decorations/chimney-smoke.png');
   }
 }

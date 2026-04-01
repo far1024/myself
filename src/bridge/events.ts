@@ -4,7 +4,7 @@ export type BubblePayload =
   | { type: 'career-realestate' }
   | { type: 'career-maze'; industry: 'dating' | 'lifestyle' | 'ecommerce' | 'smart-community' }
   | { type: 'career-stair'; year: string; product: string; revenue: string; productSizeHint?: 'large' | 'normal' }
-  | { type: 'hobby-music' | 'hobby-games' | 'hobby-cooking' }
+  | { type: 'hobby-music' | 'hobby-games' | 'hobby-cooking' | 'hobby-personality' }
   | { type: 'personality'; labels: string[] }
   | { type: 'placeholder'; text: string };
 

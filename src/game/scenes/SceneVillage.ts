@@ -9,6 +9,8 @@ import { SCENE_CONFIGS } from '@/game/data/SceneConfig';
 import { eventBus } from '@/bridge/EventBus';
 import type { InputCommand } from '@/game/systems/InputManager';
 import type { SpriteRef } from '@/types/game';
+import { PlayerState } from '@/types/game';
+import { PLAYER_CONFIG } from '@/game/data/PlayerConfig';
 
 const CONFIG = SCENE_CONFIGS.village;
 
@@ -46,10 +48,18 @@ export class SceneVillage extends Phaser.Scene {
     this.parallaxSystem = new ParallaxSystem();
     this.parallaxSystem.addLayer(sky, CONFIG.parallaxRates[0]);
 
-    this.player = new Player(this.initPlayerX, CONFIG.groundY - 32);
-    const playerSprite = this.physics.add.sprite(this.initPlayerX, CONFIG.groundY - 32, 'player-default');
+    const playerYOffset = PLAYER_CONFIG.spriteHeight / 2;
+    this.player = new Player(this.initPlayerX, CONFIG.groundY - playerYOffset);
+    const playerSprite = this.physics.add.sprite(this.initPlayerX, CONFIG.groundY - playerYOffset, 'player-default');
     playerSprite.setCollideWorldBounds(true);
     this.player.sprite = playerSprite as unknown as SpriteRef;
+
+    // Player animations
+    if (!this.anims.exists('player-idle')) {
+      this.anims.create({ key: 'player-idle', frames: [{ key: 'player-default', frame: 0 }], repeat: -1 });
+      this.anims.create({ key: 'player-walk', frames: this.anims.generateFrameNumbers('player-default', { frames: [1, 2] }), frameRate: 6, repeat: -1 });
+      this.anims.create({ key: 'player-jump', frames: [{ key: 'player-default', frame: 3 }], repeat: -1 });
+    }
 
     this.physics.add.collider(playerSprite, this.ground);
     this.physics.world.setBounds(0, 0, CONFIG.worldWidth, 1080);
@@ -104,6 +114,20 @@ export class SceneVillage extends Phaser.Scene {
     this.player.update(delta);
     this.inputManager.update();
     this.parallaxSystem.update(this.cameraManager.scrollX);
+
+    // Update player animation
+    if (this.player.sprite) {
+      const ps = this.player.sprite as unknown as Phaser.GameObjects.Sprite;
+      const state = this.player.currentState;
+      if (state === PlayerState.WALK || state === PlayerState.SPRINT || state === PlayerState.RUN) {
+        ps.play('player-walk', true);
+      } else if (state === PlayerState.JUMP || state === PlayerState.FALL) {
+        ps.play('player-jump', true);
+      } else {
+        ps.play('player-idle', true);
+      }
+      ps.setFlipX(!this.player.facingRight);
+    }
 
     for (const npc of this.npcs) {
       npc.update(this.player, this);

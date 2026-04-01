@@ -42,6 +42,7 @@ export class Player {
   get velocityX(): number { return this._velocityX; }
   get velocityY(): number { return this._velocityY; }
   get onGround(): boolean { return this._onGround; }
+  get facingRight(): boolean { return this._facingRight; }
 
   setState(newState: PlayerState): boolean {
     const allowed = STATE_TRANSITIONS[this._state];

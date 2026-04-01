@@ -39,7 +39,19 @@ export class NPC {
   }
 
   create(scene: Phaser.Scene): void {
-    this.sprite = scene.add.sprite(this.x, this.y, this.spriteKey);
+    this.sprite = scene.add.sprite(this.x, this.y, this.spriteKey, 0);
+
+    // Create idle animation (alternate frame 0 and 1)
+    const animKey = `${this.spriteKey}-idle`;
+    if (!scene.anims.exists(animKey)) {
+      scene.anims.create({
+        key: animKey,
+        frames: scene.anims.generateFrameNumbers(this.spriteKey, { frames: [0, 1] }),
+        frameRate: 2,
+        repeat: -1,
+      });
+    }
+    this.sprite.play(animKey);
   }
 
   update(player: Player, scene: Phaser.Scene): void {

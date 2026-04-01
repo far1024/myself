@@ -17,8 +17,13 @@ vi.mock('@/bridge/EventBus', () => ({
 
 function makeMockScene(tweensAdd = vi.fn()) {
   return {
-    add: { sprite: vi.fn().mockReturnValue({ x: 0 }) },
+    add: { sprite: vi.fn().mockReturnValue({ x: 0, play: vi.fn() }) },
     tweens: { add: tweensAdd },
+    anims: {
+      exists: vi.fn().mockReturnValue(false),
+      create: vi.fn(),
+      generateFrameNumbers: vi.fn().mockReturnValue([]),
+    },
   } as unknown as Phaser.Scene;
 }
 

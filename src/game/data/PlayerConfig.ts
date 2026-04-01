@@ -5,8 +5,8 @@ export const PLAYER_CONFIG = {
   jumpVelocity: -450,
   gravity: 800,
   brakeDeceleration: 1200,
-  spriteWidth: 32,
-  spriteHeight: 64,
+  spriteWidth: 48,
+  spriteHeight: 96,
   /** Frames for sprint acceleration before switching to RUN */
   sprintFrames: 3,
   /** Frames for brake deceleration before switching to INTERACT */

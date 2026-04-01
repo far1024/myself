@@ -7,6 +7,13 @@ import { SCENE_CONFIGS } from '@/game/data/SceneConfig';
 /** Ordered list of scenes (top to bottom) */
 const SCENE_ORDER: SceneId[] = ['plain', 'forest', 'village'];
 
+/** Map SceneId to Phaser scene key */
+const SCENE_KEY: Record<SceneId, string> = {
+  plain: 'ScenePlain',
+  forest: 'SceneForest',
+  village: 'SceneVillage',
+};
+
 /**
  * SceneTransition: controls scene switch animations and state handoff.
  *
@@ -52,7 +59,7 @@ export class SceneTransition {
     this.playExitAnimation(direction, () => {
       const playerX = this.player.sprite?.x ?? SCENE_CONFIGS[this.currentSceneId].playerStartX;
 
-      this.scene.scene.start(targetSceneId, {
+      this.scene.scene.start(SCENE_KEY[targetSceneId], {
         playerX,
         preserveState,
       });

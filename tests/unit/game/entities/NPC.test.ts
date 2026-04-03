@@ -17,7 +17,7 @@ vi.mock('@/bridge/EventBus', () => ({
 
 function makeMockScene(tweensAdd = vi.fn()) {
   return {
-    add: { sprite: vi.fn().mockReturnValue({ x: 0, play: vi.fn() }) },
+    add: { sprite: vi.fn().mockReturnValue({ x: 0, play: vi.fn(), setScale: vi.fn().mockReturnThis(), setOrigin: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis() }) },
     tweens: { add: tweensAdd },
     anims: {
       exists: vi.fn().mockReturnValue(false),

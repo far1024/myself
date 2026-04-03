@@ -1,5 +1,5 @@
 /** Scene identifier */
-export type SceneId = 'plain' | 'forest' | 'village';
+export type SceneId = 'plain' | 'village';
 
 /** Player action state */
 export enum PlayerState {

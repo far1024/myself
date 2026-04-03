@@ -40,6 +40,8 @@ export class NPC {
 
   create(scene: Phaser.Scene): void {
     this.sprite = scene.add.sprite(this.x, this.y, this.spriteKey, 0);
+    this.sprite.setScale(2).setOrigin(0.5, 1); // 2x scale, bottom-anchored on ground
+    this.sprite.setDepth(100); // above houses, below player (200)
 
     // Create idle animation (alternate frame 0 and 1)
     const animKey = `${this.spriteKey}-idle`;

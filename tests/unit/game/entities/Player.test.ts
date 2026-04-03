@@ -17,13 +17,13 @@ describe('Player State Machine', () => {
     it('IDLE -> WALK on move input', () => {
       player.handleInput({ type: 'move', direction: 'right' });
       expect(player.currentState).toBe(PlayerState.WALK);
-      expect(player.velocityX).toBe(200); // PLAYER_CONFIG.walkSpeed
+      expect(player.velocityX).toBe(400); // PLAYER_CONFIG.walkSpeed
     });
 
     it('IDLE -> JUMP on jump input', () => {
       player.handleInput({ type: 'jump' });
       expect(player.currentState).toBe(PlayerState.JUMP);
-      expect(player.velocityY).toBe(-450); // PLAYER_CONFIG.jumpVelocity
+      expect(player.velocityY).toBe(-500); // PLAYER_CONFIG.jumpVelocity
     });
 
     it('IDLE -> SPRINT on click event element', () => {
@@ -125,7 +125,7 @@ describe('Player State Machine', () => {
     it('JUMP -> FALL at apex', () => {
       player.handleInput({ type: 'jump' });
       expect(player.currentState).toBe(PlayerState.JUMP);
-      expect(player.velocityY).toBe(-450);
+      expect(player.velocityY).toBe(-500);
 
       // Keep updating until velocityY >= 0 (apex reached)
       // With gravity=800 and dt=16ms: each frame adds 800*(0.016)=12.8 to velocityY

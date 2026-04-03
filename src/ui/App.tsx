@@ -14,11 +14,10 @@ export function App() {
   useGameEvent<void>('loading:complete', useCallback(() => {
     setTimeout(() => {
       setLoading(false);
-      setReadyToSignal(true); // trigger useEffect after re-render
+      setReadyToSignal(true);
     }, 500);
   }, []));
 
-  // Emit hud:start-game only AFTER React has mounted HUD/BubbleOverlay
   useEffect(() => {
     if (readyToSignal && !loading) {
       eventBus.emit('hud:start-game');
@@ -30,8 +29,8 @@ export function App() {
     <div id="hud-layer" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 10 }}>
       {loading ? <LoadingScreen /> : (
         <>
-          <HUD />
           <BubbleOverlay />
+          <HUD />
         </>
       )}
     </div>

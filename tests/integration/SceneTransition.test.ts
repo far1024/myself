@@ -57,7 +57,7 @@ describe('SceneTransition', () => {
     st.requestTransition('down', true);
 
     expect(scene.scene.start).toHaveBeenCalledWith(
-      'SceneForest',
+      'SceneVillage',
       expect.objectContaining({ playerX: 500, preserveState: true }),
     );
   });
@@ -70,7 +70,7 @@ describe('SceneTransition', () => {
     st.requestTransition('down', false);
 
     expect(scene.scene.start).toHaveBeenCalledWith(
-      'SceneForest',
+      'SceneVillage',
       expect.objectContaining({ preserveState: false }),
     );
   });
@@ -100,7 +100,7 @@ describe('SceneTransition', () => {
     expect(scene.scene.start).not.toHaveBeenCalled();
   });
 
-  it('does not transition below scene 3 (village boundary)', async () => {
+  it('does not transition below scene 2 (village boundary)', async () => {
     const { SceneTransition } = await import('@/game/systems/SceneTransition');
     const st = new SceneTransition();
     st.setup(
@@ -122,7 +122,7 @@ describe('SceneTransition', () => {
 
     st.requestTransition('down', true);
 
-    expect(eventBus.emit).toHaveBeenCalledWith('scene:changed', { sceneId: 'forest' });
+    expect(eventBus.emit).toHaveBeenCalledWith('scene:changed', { sceneId: 'village' });
   });
 
   it('emits bubble:hide for all on transition', async () => {

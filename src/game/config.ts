@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { ScenePlain } from './scenes/ScenePlain';
-import { SceneForest } from './scenes/SceneForest';
 import { SceneVillage } from './scenes/SceneVillage';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
@@ -23,5 +22,5 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, ScenePlain, SceneForest, SceneVillage],
+  scene: [BootScene, ScenePlain, SceneVillage],
 };

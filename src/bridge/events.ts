@@ -1,9 +1,10 @@
 import type { SceneId } from '@/types/game';
 
 export type BubblePayload =
-  | { type: 'career-realestate' }
-  | { type: 'career-maze'; industry: 'dating' | 'lifestyle' | 'ecommerce' | 'smart-community' }
-  | { type: 'career-stair'; year: string; product: string; revenue: string; productSizeHint?: 'large' | 'normal' }
+  | { type: 'career-realestate'; text: string }
+  | { type: 'career-maze'; text: string }
+  | { type: 'career-stair'; text: string }
+  | { type: 'career-signpost'; text: string }
   | { type: 'hobby-music' | 'hobby-games' | 'hobby-cooking' | 'hobby-personality' }
   | { type: 'personality'; labels: string[] }
   | { type: 'placeholder'; text: string };
@@ -19,6 +20,9 @@ export interface PhaserToReactEvents {
     worldX: number;
     worldY: number;
     payload: BubblePayload;
+    persistent?: boolean;
+    fixedScreenX?: number;
+    fixedScreenY?: number;
   };
   'bubble:hide': { bubbleId: string };
   'modal:show': { modalId: string; content: string };

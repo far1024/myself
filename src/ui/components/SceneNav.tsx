@@ -5,8 +5,7 @@ import type { SceneId } from '@/types/game';
 
 const SCENES: { id: SceneId; label: string }[] = [
   { id: 'plain', label: '1' },
-  { id: 'forest', label: '2' },
-  { id: 'village', label: '3' },
+  { id: 'village', label: '2' },
 ];
 
 export function SceneNav() {

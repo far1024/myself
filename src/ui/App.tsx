@@ -1,33 +1,25 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { LoadingScreen } from './components/LoadingScreen';
 import { HUD } from './components/HUD';
 import { BubbleOverlay } from './components/BubbleOverlay';
-import { useGameEvent } from './hooks/useGameEvents';
 import { eventBus } from '@/bridge/EventBus';
 import './styles/hud.css';
 import './styles/pixel-font.css';
 
 export function App() {
-  const [loading, setLoading] = useState(true);
-  const [readyToSignal, setReadyToSignal] = useState(false);
+  const [entered, setEntered] = useState(false);
 
-  useGameEvent<void>('loading:complete', useCallback(() => {
-    setTimeout(() => {
-      setLoading(false);
-      setReadyToSignal(true);
-    }, 500);
-  }, []));
-
-  useEffect(() => {
-    if (readyToSignal && !loading) {
-      eventBus.emit('hud:start-game');
-      setReadyToSignal(false);
-    }
-  }, [readyToSignal, loading]);
+  const handleEnter = useCallback(() => {
+    setEntered(true);
+    // Signal Phaser to start the game
+    eventBus.emit('hud:start-game');
+  }, []);
 
   return (
     <div id="hud-layer" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 10 }}>
-      {loading ? <LoadingScreen /> : (
+      {!entered ? (
+        <LoadingScreen onEnter={handleEnter} />
+      ) : (
         <>
           <BubbleOverlay />
           <HUD />

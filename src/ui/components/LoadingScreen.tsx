@@ -1,17 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useGameEvent } from '../hooks/useGameEvents';
 
-type LoadState = 'loading' | 'complete' | 'error';
+type LoadState = 'loading' | 'ready' | 'entering' | 'error';
 
 const LOADING_TIMEOUT_MS = 30_000;
 
-export function LoadingScreen() {
+export function LoadingScreen({ onEnter }: { onEnter: () => void }) {
   const [state, setState] = useState<LoadState>('loading');
   const [percent, setPercent] = useState(0);
   const [fadeOut, setFadeOut] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 30s timeout → error
   useEffect(() => {
     timeoutRef.current = setTimeout(() => {
       setState(prev => prev === 'loading' ? 'error' : prev);
@@ -28,14 +27,31 @@ export function LoadingScreen() {
   useGameEvent<void>('loading:complete', useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setPercent(100);
-    setState('complete');
-    setFadeOut(true);
+    setState('ready');
   }, []));
 
   useGameEvent<{ message: string }>('loading:error', useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     setState('error');
   }, []));
+
+  // When ready, wait for any click or keypress to enter game
+  useEffect(() => {
+    if (state !== 'ready') return;
+
+    const handleInteraction = () => {
+      setState('entering');
+      setFadeOut(true);
+      setTimeout(() => onEnter(), 500);
+    };
+
+    window.addEventListener('click', handleInteraction);
+    window.addEventListener('keydown', handleInteraction);
+    return () => {
+      window.removeEventListener('click', handleInteraction);
+      window.removeEventListener('keydown', handleInteraction);
+    };
+  }, [state, onEnter]);
 
   if (state === 'error') {
     return (
@@ -52,12 +68,32 @@ export function LoadingScreen() {
   }
 
   return (
-    <div className={`loading-screen${fadeOut ? ' fade-out' : ''}`}>
-      <div className="loading-title pixel-text">Far10&apos;s Pixel World</div>
-      <div className="loading-bar-outer">
-        <div className="loading-bar-inner" style={{ width: `${percent}%` }} />
-      </div>
-      <div className="loading-percent pixel-text">{percent}%</div>
+    <div
+      className={`loading-screen${fadeOut ? ' fade-out' : ''}`}
+      style={{
+        backgroundImage: 'url(/assets/ui/loading-bg.png)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        imageRendering: 'pixelated',
+      }}
+    >
+      {state === 'loading' && (
+        <div style={{
+          position: 'absolute',
+          bottom: 80,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+        }}>
+          <div className="loading-bar-outer" style={{ width: 400 }}>
+            <div className="loading-bar-inner" style={{ width: `${percent}%` }} />
+          </div>
+          <div className="loading-percent pixel-text" style={{ marginTop: 8 }}>{percent}%</div>
+        </div>
+      )}
     </div>
   );
 }

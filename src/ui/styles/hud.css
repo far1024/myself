@@ -89,3 +89,9 @@
 .retry-button:hover {
   background: #86efac;
 }
+
+/* Blinking text animation for "Press any button" */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
